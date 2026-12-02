@@ -137,7 +137,7 @@ router.get("/", async (req, res) => {
     if (date_arrivee && date_depart) {
       filtre.reservations = {
         none: {
-          statut: "confirmee",
+          statut: { in: ["en_attente", "confirmee"] },
           date_arrivee: { lt: date_depart },
           date_depart: { gt: date_arrivee },
         },

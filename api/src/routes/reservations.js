@@ -39,6 +39,8 @@ function transitionValide(statutActuel, statutVoulu) {
  *         description: Jeton absent ou invalide
  *       403:
  *         description: Le compte n'est pas un voyageur
+ *       409:
+ *         description: La chambre n'est pas disponible pour ces dates
  *       500:
  *         description: Erreur serveur
  */
@@ -56,12 +58,30 @@ router.post("/",
     } = req.body;
 
     try {
+      const arrivee = new Date(date_arrivee);
+      const depart = new Date(date_depart);
+      const reservationExistante = await prisma.reservation.findFirst({
+        where: {
+          chambre_id,
+          statut: { in: ["en_attente", "confirmee"] },
+          date_arrivee: { lt: depart },
+          date_depart: { gt: arrivee },
+        },
+        select: { reservation_id: true },
+      });
+
+      if (reservationExistante) {
+        return res.status(409).json({
+          erreur: "chambre indisponible pour ces dates",
+        });
+      }
+
       const reservation = await prisma.reservation.create({
         data: {
           voyageur_id: req.user.userId,
           chambre_id,
-          date_arrivee: new Date(date_arrivee),
-          date_depart: new Date(date_depart),
+          date_arrivee: arrivee,
+          date_depart: depart,
           nb_personnes,
           statut: "en_attente",
           demande_speciale: demande_speciale ?? "",

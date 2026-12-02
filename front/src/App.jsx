@@ -68,7 +68,7 @@ export default function App() {
           ) : (
             <Link to="/connexion">Connexion</Link>
           )}
-          <Link to="/inscription">Inscription</Link>
+          {!connecte && <Link to="/inscription">Inscription</Link>}
           <Link to="/recherche">Recherche</Link>
           <Link to="/mes-reservations">Mes réservations</Link>
         </nav>

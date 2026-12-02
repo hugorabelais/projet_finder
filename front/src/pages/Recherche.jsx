@@ -341,6 +341,7 @@ export default function Recherche() {
           <FicheChambre
             chambre={chambreSelectionnee}
             onFermer={() => setChambreSelectionnee(null)}
+            reservationDefaults={criteresValides}
           />
         )}
       </main>

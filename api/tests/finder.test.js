@@ -270,7 +270,7 @@ describe("API Finder", () => {
     ).toContain(32);
 
     const chambresApresLiberation = await request(app).get(
-      "/chambres?date_debut=2026-10-11&date_fin=2026-10-13",
+      "/chambres?date_debut=2026-10-12&date_fin=2026-10-14",
     );
 
     expect(chambresApresLiberation.status).toBe(200);
@@ -367,6 +367,25 @@ describe("API Finder", () => {
     reservationTemporaireId = creation.body.reservation_id;
     expect(creation.status).toBe(201);
     expect(creation.body.statut).toBe("en_attente");
+
+    const chambresSurPeriode = await request(app).get(
+      "/chambres?date_debut=2030-06-01&date_fin=2030-06-03",
+    );
+    expect(chambresSurPeriode.status).toBe(200);
+    expect(
+      chambresSurPeriode.body.map((chambre) => chambre.chambre_id),
+    ).not.toContain(32);
+
+    const secondeDemande = await request(app)
+      .post("/reservations")
+      .set("Authorization", `Bearer ${await obtenirJetonVoyageur()}`)
+      .send({
+        chambre_id: 32,
+        date_arrivee: "2030-06-02",
+        date_depart: "2030-06-04",
+        nb_personnes: 2,
+      });
+    expect(secondeDemande.status).toBe(409);
 
     const annulation = await request(app)
       .delete(`/reservations/${creation.body.reservation_id}`)

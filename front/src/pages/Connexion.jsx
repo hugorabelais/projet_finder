@@ -39,7 +39,7 @@ export default function Connexion() {
 
       setJeton(resultat.token);
       setConnecte(true);
-      navigate("/recherche");
+      navigate(location.state?.from || "/recherche", { replace: true });
     } catch (erreurConnexion) {
       setErreur(
         erreurConnexion instanceof TypeError

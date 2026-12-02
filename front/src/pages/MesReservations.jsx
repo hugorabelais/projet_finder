@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router-dom";
 import { API } from "../config";
 import { jeton, setJeton } from "../auth";
 
@@ -7,7 +11,10 @@ export default function MesReservations() {
   const [reservations, setReservations] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
+  const [versionListe, setVersionListe] = useState(0);
+  const [annulationEnCours, setAnnulationEnCours] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const { setConnecte } = useOutletContext();
 
   useEffect(() => {
@@ -57,17 +64,71 @@ export default function MesReservations() {
     return () => {
       annule = true;
     };
-  }, [navigate, setConnecte]);
+  }, [navigate, setConnecte, versionListe]);
+
+  function recharger() {
+    setErreur("");
+    setChargement(true);
+    setVersionListe((version) => version + 1);
+  }
+
+  async function annuler(reservationId) {
+    if (annulationEnCours !== null) return;
+
+    setAnnulationEnCours(reservationId);
+    setErreur("");
+    try {
+      const reponse = await fetch(`${API}/reservations/${reservationId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${jeton()}` },
+      });
+
+      if (reponse.status === 401) {
+        setJeton(null);
+        setConnecte(false);
+        navigate("/connexion", { replace: true });
+        return;
+      }
+
+      if (!reponse.ok) {
+        const resultat = await reponse.json();
+        setErreur(
+          resultat.erreur ||
+            `L’annulation a échoué (HTTP ${reponse.status}).`,
+        );
+        setVersionListe((version) => version + 1);
+        return;
+      }
+
+      recharger();
+    } catch (erreurAnnulation) {
+      setErreur(
+        erreurAnnulation instanceof TypeError
+          ? "Impossible de joindre l’API. Réessayez plus tard."
+          : erreurAnnulation instanceof Error
+            ? erreurAnnulation.message
+            : "L’annulation a échoué.",
+      );
+    } finally {
+      setAnnulationEnCours(null);
+    }
+  }
 
   return (
     <section className="simple-page">
       <h1>Mes réservations</h1>
-      {chargement ? (
-        <p role="status">Chargement de vos réservations…</p>
-      ) : erreur ? (
+      {location.state?.message && (
+        <p className="form-success" role="status">
+          {location.state.message}
+        </p>
+      )}
+      {erreur && (
         <p className="form-error" role="alert">
           {erreur}
         </p>
+      )}
+      {chargement ? (
+        <p role="status">Chargement de vos réservations…</p>
       ) : reservations.length === 0 ? (
         <p>Vous n’avez pas encore de réservation.</p>
       ) : (
@@ -78,8 +139,25 @@ export default function MesReservations() {
               <span>Hôtel : {reservation.chambre.hotel.nom}</span>
               <span>Statut : {reservation.statut}</span>
               <span>
-                Du {reservation.date_arrivee} au {reservation.date_depart}
+                Du {reservation.date_arrivee.slice(0, 10)} au{" "}
+                {reservation.date_depart.slice(0, 10)}
               </span>
+              <span>Nombre de personnes : {reservation.nb_personnes}</span>
+              {reservation.demande_speciale && (
+                <span>Demande spéciale : {reservation.demande_speciale}</span>
+              )}
+              {["en_attente", "confirmee"].includes(reservation.statut) && (
+                <button
+                  className="reservation-cancel"
+                  type="button"
+                  onClick={() => annuler(reservation.reservation_id)}
+                  disabled={annulationEnCours !== null}
+                >
+                  {annulationEnCours === reservation.reservation_id
+                    ? "Annulation…"
+                    : "Annuler la réservation"}
+                </button>
+              )}
             </li>
           ))}
         </ul>

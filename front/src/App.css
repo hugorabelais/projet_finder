@@ -157,9 +157,9 @@ button:focus-visible {
   font-weight: 650;
 }
 
-.auth-form input {
+.auth-form input,
+.auth-form textarea {
   width: 100%;
-  min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
   border-radius: 11px;
@@ -169,7 +169,16 @@ button:focus-visible {
   font-size: 13px;
 }
 
-.auth-form input:focus {
+.auth-form input {
+  min-height: 44px;
+}
+
+.auth-form textarea {
+  resize: vertical;
+}
+
+.auth-form input:focus,
+.auth-form textarea:focus {
   border-color: #9ab5a1;
   outline: 3px solid rgb(148 185 162 / 20%);
 }
@@ -219,6 +228,24 @@ button:focus-visible {
 .reservation-list li strong {
   color: var(--color-ink);
   font-size: 14px;
+}
+
+.reservation-cancel {
+  justify-self: start;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #efd6d2;
+  border-radius: 9px;
+  background: #fff8f6;
+  color: #8d3f35;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.reservation-cancel:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .site-brand {

@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
 
-export default function FicheChambre({ chambre, onFermer }) {
+export default function FicheChambre({
+  chambre,
+  onFermer,
+  reservationDefaults,
+}) {
   return (
     <article className="detail-panel" aria-live="polite">
       <div className="detail-cover">
@@ -46,6 +50,11 @@ export default function FicheChambre({ chambre, onFermer }) {
         <Link
           className="search-submit detail-reserve"
           to={`/reserver/${chambre.chambre_id}`}
+          state={{
+            date_arrivee: reservationDefaults.date_debut,
+            date_depart: reservationDefaults.date_fin,
+            nb_personnes: reservationDefaults.capacite || "1",
+          }}
         >
           Réserver cette chambre
         </Link>

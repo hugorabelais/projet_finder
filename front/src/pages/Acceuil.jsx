@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 
 const etapes = [
   {
@@ -19,6 +19,8 @@ const etapes = [
 ];
 
 export default function Accueil() {
+  const { connecte } = useOutletContext();
+
   return (
     <main className="home-page">
       <section className="home-hero">
@@ -37,9 +39,11 @@ export default function Accueil() {
             <Link className="home-primary" to="/recherche">
               Explorer les chambres <span aria-hidden="true">↗</span>
             </Link>
-            <Link className="home-secondary" to="/inscription">
-              Créer un compte
-            </Link>
+            {!connecte && (
+              <Link className="home-secondary" to="/inscription">
+                Créer un compte
+              </Link>
+            )}
           </div>
           <p className="home-note">
             <span className="home-note-mark" aria-hidden="true">
