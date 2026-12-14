@@ -50,7 +50,13 @@ const router = createBrowserRouter([
   },
 ]);
 
-createRoot(document.getElementById('root')).render(
+const root = document.getElementById('root');
+
+if (!root) {
+  throw new Error("L’élément racine de l’application est introuvable.");
+}
+
+createRoot(root).render(
   <StrictMode>
     <RouterProvider router={router} />
   </StrictMode>,

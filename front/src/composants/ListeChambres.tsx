@@ -1,8 +1,10 @@
+import type { PropsListeChambres } from "../types";
+
 export default function ListeChambres({
   chambres,
   chambreSelectionnee,
   onChoix,
-}) {
+}: PropsListeChambres) {
   if (chambres.length === 0) {
     return <p className="empty-state">Aucune chambre à afficher pour le moment.</p>;
   }

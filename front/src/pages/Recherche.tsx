@@ -3,8 +3,16 @@ import { API } from "../config";
 import FicheChambre from "../composants/FicheChambre";
 import FicheHotel from "../composants/FicheHotel";
 import ListeChambres from "../composants/ListeChambres";
+import type {
+  ChangeEvent,
+  Chambre,
+  CriteresRecherche,
+  CriteresRechercheValides,
+  FormEvent,
+  Hotel,
+} from "../types";
 
-const criteresInitiaux = {
+const criteresInitiaux: CriteresRecherche = {
   hotel_id: "",
   date_debut: "",
   date_fin: "",
@@ -30,15 +38,17 @@ function EnteteRecherche() {
 }
 
 export default function Recherche() {
-  const [criteres, setCriteres] = useState(criteresInitiaux);
-  const [criteresValides, setCriteresValides] = useState({});
+  const [criteres, setCriteres] = useState<CriteresRecherche>(criteresInitiaux);
+  const [criteresValides, setCriteresValides] =
+    useState<CriteresRechercheValides>({});
   const [versionRecherche, setVersionRecherche] = useState(0);
   const [versionHotels, setVersionHotels] = useState(0);
-  const [hotels, setHotels] = useState([]);
+  const [hotels, setHotels] = useState<Hotel[]>([]);
   const [chargementHotels, setChargementHotels] = useState(true);
   const [erreurHotels, setErreurHotels] = useState("");
-  const [chambres, setChambres] = useState([]);
-  const [chambreSelectionnee, setChambreSelectionnee] = useState(null);
+  const [chambres, setChambres] = useState<Chambre[]>([]);
+  const [chambreSelectionnee, setChambreSelectionnee] =
+    useState<Chambre | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const [apiIndisponible, setApiIndisponible] = useState(false);
@@ -141,7 +151,9 @@ export default function Recherche() {
     };
   }, [criteresValides, versionRecherche]);
 
-  function changer(evenement) {
+  function changer(
+    evenement: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) {
     const { name, value } = evenement.target;
     setCriteres((criteresActuels) => ({
       ...criteresActuels,
@@ -149,7 +161,7 @@ export default function Recherche() {
     }));
   }
 
-  function rechercher(evenement) {
+  function rechercher(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     setChargement(true);
     setErreur("");
@@ -235,6 +247,7 @@ export default function Recherche() {
               id="date_debut"
               name="date_debut"
               type="date"
+              max={criteres.date_fin || undefined}
               value={criteres.date_debut}
               onChange={changer}
             />
@@ -246,6 +259,7 @@ export default function Recherche() {
               id="date_fin"
               name="date_fin"
               type="date"
+              min={criteres.date_debut || undefined}
               value={criteres.date_fin}
               onChange={changer}
             />
@@ -341,7 +355,9 @@ export default function Recherche() {
           <FicheChambre
             chambre={chambreSelectionnee}
             onFermer={() => setChambreSelectionnee(null)}
-            reservationDefaults={criteresValides}
+            dateDebut={criteresValides.date_debut}
+            dateFin={criteresValides.date_fin}
+            capacite={criteresValides.capacite}
           />
         )}
       </main>

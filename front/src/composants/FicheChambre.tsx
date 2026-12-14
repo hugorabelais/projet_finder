@@ -1,12 +1,19 @@
 import { Link } from "react-router-dom";
+import type { PropsFicheChambre } from "../types";
 
 export default function FicheChambre({
   chambre,
   onFermer,
-  reservationDefaults,
-}) {
+  dateDebut,
+  dateFin,
+  capacite,
+}: PropsFicheChambre) {
   return (
-    <article className="detail-panel" aria-live="polite">
+    <aside
+      className="detail-panel"
+      aria-labelledby="room-detail-title"
+      aria-live="polite"
+    >
       <div className="detail-cover">
         <span className="cover-kicker">VOTRE SÉLECTION</span>
         <span className="cover-number">{chambre.numero}</span>
@@ -19,12 +26,14 @@ export default function FicheChambre({
         <div className="detail-heading">
           <div>
             <p className="eyebrow">CHAMBRE N° {chambre.numero}</p>
-            <h2>{chambre.categorie}</h2>
+            <h2 id="room-detail-title">{chambre.categorie}</h2>
           </div>
           <span className="category-badge">{chambre.categorie}</span>
         </div>
 
-        <p className="detail-description">{chambre.description}</p>
+        {chambre.description && (
+          <p className="detail-description">{chambre.description}</p>
+        )}
 
         <div className="detail-facts">
           <div className="detail-fact">
@@ -51,9 +60,9 @@ export default function FicheChambre({
           className="search-submit detail-reserve"
           to={`/reserver/${chambre.chambre_id}`}
           state={{
-            date_arrivee: reservationDefaults.date_debut,
-            date_depart: reservationDefaults.date_fin,
-            nb_personnes: reservationDefaults.capacite || "1",
+            date_arrivee: dateDebut,
+            date_depart: dateFin,
+            nb_personnes: capacite || "1",
           }}
         >
           Réserver cette chambre
@@ -63,6 +72,6 @@ export default function FicheChambre({
           Fermer
         </button>
       </div>
-    </article>
+    </aside>
   );
 }

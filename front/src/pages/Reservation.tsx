@@ -7,6 +7,14 @@ import {
 } from "react-router-dom";
 import { API } from "../config";
 import { jeton, setJeton } from "../auth";
+import type {
+  ChangeEvent,
+  Chambre,
+  FormEvent,
+  FormulaireReservation,
+  NavigationState,
+  OutletContext,
+} from "../types";
 
 function dateLocale() {
   const date = new Date();
@@ -18,16 +26,17 @@ function dateLocale() {
 export default function Reservation() {
   const { id } = useParams();
   const location = useLocation();
+  const navigationState = location.state as NavigationState | null;
   const navigate = useNavigate();
-  const { setConnecte } = useOutletContext();
-  const [chambre, setChambre] = useState(null);
+  const { setConnecte } = useOutletContext<OutletContext>();
+  const [chambre, setChambre] = useState<Chambre | null>(null);
   const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
-  const [formulaire, setFormulaire] = useState(() => ({
-    date_arrivee: location.state?.date_arrivee ?? "",
-    date_depart: location.state?.date_depart ?? "",
-    nb_personnes: location.state?.nb_personnes ?? "1",
+  const [formulaire, setFormulaire] = useState<FormulaireReservation>(() => ({
+    date_arrivee: navigationState?.date_arrivee ?? "",
+    date_depart: navigationState?.date_depart ?? "",
+    nb_personnes: navigationState?.nb_personnes ?? "1",
     demande_speciale: "",
   }));
   const dateMinimum = dateLocale();
@@ -67,7 +76,9 @@ export default function Reservation() {
     };
   }, [id]);
 
-  function changer(evenement) {
+  function changer(
+    evenement: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
     const { name, value } = evenement.target;
     setFormulaire((formulaireActuel) => ({
       ...formulaireActuel,
@@ -75,7 +86,7 @@ export default function Reservation() {
     }));
   }
 
-  async function reserver(evenement) {
+  async function reserver(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     setErreur("");
 
@@ -83,6 +94,11 @@ export default function Reservation() {
       setErreur("La date de départ doit être après la date d’arrivée.");
       return;
     }
+    if (!chambre) {
+      setErreur("La chambre demandée est introuvable.");
+      return;
+    }
+
     if (Number(formulaire.nb_personnes) > chambre.capacite) {
       setErreur(`Cette chambre peut accueillir au maximum ${chambre.capacite} personne(s).`);
       return;
@@ -147,7 +163,7 @@ export default function Reservation() {
     );
   }
 
-  if (erreur && !chambre) {
+  if ((erreur && !chambre) || !chambre) {
     return (
       <section className="simple-page">
         <h1>Réserver</h1>
@@ -172,6 +188,7 @@ export default function Reservation() {
             type="date"
             name="date_arrivee"
             min={dateMinimum}
+            max={formulaire.date_depart || undefined}
             value={formulaire.date_arrivee}
             onChange={changer}
             required
@@ -204,7 +221,7 @@ export default function Reservation() {
           Demande spéciale
           <textarea
             name="demande_speciale"
-            rows="4"
+            rows={4}
             value={formulaire.demande_speciale}
             onChange={changer}
             placeholder="Précisez vos besoins particuliers (facultatif)"

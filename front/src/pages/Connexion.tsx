@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { API } from "../config";
 import { setJeton } from "../auth";
+import type { FormEvent, NavigationState, OutletContext } from "../types";
 
 export default function Connexion() {
   const [email, setEmail] = useState("");
@@ -10,9 +11,10 @@ export default function Connexion() {
   const [chargement, setChargement] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { setConnecte } = useOutletContext();
+  const navigationState = location.state as NavigationState | null;
+  const { setConnecte } = useOutletContext<OutletContext>();
 
-  async function connecter(evenement) {
+  async function connecter(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     setErreur("");
     setChargement(true);
@@ -39,7 +41,7 @@ export default function Connexion() {
 
       setJeton(resultat.token);
       setConnecte(true);
-      navigate(location.state?.from || "/recherche", { replace: true });
+      navigate(navigationState?.from || "/recherche", { replace: true });
     } catch (erreurConnexion) {
       setErreur(
         erreurConnexion instanceof TypeError
@@ -57,9 +59,9 @@ export default function Connexion() {
     <section className="simple-page">
       <h1>Connexion</h1>
       <p>Connectez-vous pour retrouver vos réservations.</p>
-      {location.state?.message && (
+      {navigationState?.message && (
         <p className="form-success" role="status">
-          {location.state.message}
+          {navigationState.message}
         </p>
       )}
       <form className="auth-form" onSubmit={connecter}>

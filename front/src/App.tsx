@@ -3,6 +3,7 @@ import { Link, Outlet, useNavigate } from "react-router-dom";
 import { jeton, setJeton } from "./auth";
 import { API } from "./config";
 import "./App.css";
+import type { OutletContext } from "./types";
 
 export default function App() {
   const [connecte, setConnecte] = useState(() => Boolean(jeton()));
@@ -79,7 +80,7 @@ export default function App() {
           {erreurDeconnexion}
         </p>
       )}
-      <Outlet context={{ connecte, setConnecte }} />
+      <Outlet context={{ connecte, setConnecte } satisfies OutletContext} />
     </div>
   );
 }

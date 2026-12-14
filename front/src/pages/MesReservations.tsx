@@ -6,16 +6,18 @@ import {
 } from "react-router-dom";
 import { API } from "../config";
 import { jeton, setJeton } from "../auth";
+import type { NavigationState, OutletContext, Reservation } from "../types";
 
 export default function MesReservations() {
-  const [reservations, setReservations] = useState([]);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const [versionListe, setVersionListe] = useState(0);
-  const [annulationEnCours, setAnnulationEnCours] = useState(null);
+  const [annulationEnCours, setAnnulationEnCours] = useState<number | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { setConnecte } = useOutletContext();
+  const navigationState = location.state as NavigationState | null;
+  const { setConnecte } = useOutletContext<OutletContext>();
 
   useEffect(() => {
     let annule = false;
@@ -72,7 +74,7 @@ export default function MesReservations() {
     setVersionListe((version) => version + 1);
   }
 
-  async function annuler(reservationId) {
+  async function annuler(reservationId: number) {
     if (annulationEnCours !== null) return;
 
     setAnnulationEnCours(reservationId);
@@ -117,9 +119,9 @@ export default function MesReservations() {
   return (
     <section className="simple-page">
       <h1>Mes réservations</h1>
-      {location.state?.message && (
+      {navigationState?.message && (
         <p className="form-success" role="status">
-          {location.state.message}
+          {navigationState.message}
         </p>
       )}
       {erreur && (

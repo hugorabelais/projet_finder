@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { API } from "../config";
+import type {
+  ChampsInscription,
+  ChangeEvent,
+  DonneesInscription,
+  FormEvent,
+} from "../types";
 
 export default function Inscription() {
-  const [champs, setChamps] = useState({
+  const [champs, setChamps] = useState<ChampsInscription>({
     prenom: "",
     nom: "",
     email: "",
@@ -14,18 +20,18 @@ export default function Inscription() {
   const [succes, setSucces] = useState(false);
   const [chargement, setChargement] = useState(false);
 
-  function modifierChamp(evenement) {
+  function modifierChamp(evenement: ChangeEvent<HTMLInputElement>) {
     const { name, value } = evenement.target;
     setChamps((valeurs) => ({ ...valeurs, [name]: value }));
   }
 
-  async function inscrire(evenement) {
+  async function inscrire(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     setErreur("");
     setSucces(false);
     setChargement(true);
 
-    const corps = {
+    const corps: DonneesInscription = {
       prenom: champs.prenom,
       nom: champs.nom,
       email: champs.email,

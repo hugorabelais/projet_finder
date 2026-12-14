@@ -1,4 +1,6 @@
-export default function FicheHotel({ hotel }) {
+import type { PropsFicheHotel } from "../types";
+
+export default function FicheHotel({ hotel }: PropsFicheHotel) {
   return (
     <article className="selected-hotel-card">
       <header className="selected-hotel-heading">

@@ -1,4 +1,5 @@
 import { Link, useOutletContext } from 'react-router-dom';
+import type { OutletContext } from "../types";
 
 const etapes = [
   {
@@ -19,7 +20,7 @@ const etapes = [
 ];
 
 export default function Accueil() {
-  const { connecte } = useOutletContext();
+  const { connecte } = useOutletContext<OutletContext>();
 
   return (
     <main className="home-page">
